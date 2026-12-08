@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TimeFlow | الجدول الزمني اليومي وتنظيم الوقت</title>
+    
+    <!-- استيراد خط Cairo من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- ربط ملف التنسيق الخارجي -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ========================================================================
+         حاوية التطبيق الرئيسية (max-width: 390px على الكمبيوتر وملء الشاشة على الهاتف)
+         ======================================================================== -->
+    <div class="app-container" id="app-container">
+
+        <!-- حاوية رسائل التنبيه الصغيرة (Toast Notifications) -->
+        <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+        <!-- ====================================================================
+             الرأس العلوي (Header) يبدأ مباشرة بتحية المستخدم ودائرة التقدم
+             ==================================================================== -->
+        <header class="app-header">
+            <div class="header-top">
+                <div class="greeting-box">
+                    <span id="greeting-text" class="greeting-sub">صباح الإنجاز ✨</span>
+                    <h1 class="app-title">TimeFlow</h1>
+                    <p id="today-date" class="today-date">جاري التحميل...</p>
+                </div>
+
+                <div class="header-controls">
+                    <!-- زر التبديل بين الوضع الليلي والنهاري -->
+                    <button id="theme-toggle-btn" class="icon-circle-btn" title="تبديل المظهر" aria-label="تبديل المظهر">
+                        <svg id="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                        <svg id="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    </button>
+
+                    <!-- دائرة نسبة إنجاز اليوم -->
+                    <div class="progress-ring-box" title="نسبة إنجاز الجدول اليومي">
+                        <svg class="ring-svg" viewBox="0 0 44 44">
+                            <circle class="ring-bg" cx="22" cy="22" r="18"></circle>
+                            <circle id="header-progress-circle" class="ring-fill" cx="22" cy="22" r="18"></circle>
+                        </svg>
+                        <span id="header-progress-text" class="ring-label">0%</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ====================================================================
+             المحتوى القابل للتمرير (التبويبات الثلاثة)
+             ==================================================================== -->
+        <main class="app-content">
+            
+            <!-- التبويب 1: الجدول الزمني اليومي (Timeline / Time Blocking) -->
+            <section id="tab-schedule" class="tab-panel active" aria-label="الجدول اليومي">
+                <div class="section-meta">
+                    <h2 class="section-heading">الخط الزمني لليوم</h2>
+                    <span id="total-hours-badge" class="hours-pill">0 ساعة مجدولة</span>
+                </div>
+
+                <!-- قائمة الأنشطة الزمنية المرتبة من الصباح إلى المساء -->
+                <div id="timeline-container" class="timeline-list"></div>
+            </section>
+
+            <!-- التبويب 2: مؤقت التركيز (Pomodoro Timer) -->
+            <section id="tab-pomodoro" class="tab-panel" aria-label="مؤقت التركيز">
+                <div class="section-meta">
+                    <h2 class="section-heading">جلسة تركيز عميق</h2>
+                    <span id="pomodoro-count-badge" class="hours-pill">0 جلسات</span>
+                </div>
+
+                <div class="pomodoro-card">
+                    <div class="pomo-modes">
+                        <button id="btn-mode-focus" class="pomo-mode-btn active">تركيز (25 د)</button>
+                        <button id="btn-mode-break" class="pomo-mode-btn">استراحة (5 د)</button>
+                    </div>
+
+                    <div class="pomo-dial">
+                        <svg class="pomo-svg" viewBox="0 0 180 180">
+                            <circle class="pomo-track" cx="90" cy="90" r="80"></circle>
+                            <circle id="pomo-progress-ring" class="pomo-fill" cx="90" cy="90" r="80"></circle>
+                        </svg>
+                        <div class="pomo-center-info">
+                            <span id="pomo-time-display" class="pomo-digits">25:00</span>
+                            <span id="pomo-status-label" class="pomo-subtext">جاهز للانطلاق</span>
+                        </div>
+                    </div>
+
+                    <div class="pomo-actions">
+                        <button id="btn-pomo-start" class="btn-primary-full">▶ بدء الجلسة</button>
+                        <button id="btn-pomo-reset" class="btn-icon-soft" title="إعادة ضبط">↺</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- التبويب 3: الإحصائيات وتحليل الوقت (Statistics) -->
+            <section id="tab-stats" class="tab-panel" aria-label="الإحصائيات">
+                <div class="section-meta">
+                    <h2 class="section-heading">تحليل وقتك اليوم</h2>
+                </div>
+
+                <div class="stats-cards-grid">
+                    <div class="mini-stat-card">
+                        <span class="mini-stat-icon">✅</span>
+                        <strong id="stat-done-count" class="mini-stat-num">0 / 0</strong>
+                        <span class="mini-stat-title">الأنشطة المنجزة</span>
+                    </div>
+                    <div class="mini-stat-card">
+                        <span class="mini-stat-icon">⏳</span>
+                        <strong id="stat-booked-hours" class="mini-stat-num">0 س</strong>
+                        <span class="mini-stat-title">إجمالي الساعات</span>
+                    </div>
+                </div>
+
+                <div class="breakdown-card">
+                    <h3 class="breakdown-title">توزيع الوقت حسب التصنيف</h3>
+                    <div id="category-breakdown-list" class="breakdown-list"></div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- زر الإضافة العائم (FAB) -->
+        <button id="fab-add-btn" class="fab-button" title="إضافة نشاط زمني جديد" aria-label="إضافة نشاط جديد">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+
+        <!-- ====================================================================
+             شريط التنقل السفلي (Bottom Navigation Bar)
+             ==================================================================== -->
+        <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+            <button class="nav-tab active" data-tab="tab-schedule">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <span>الجدول اليومي</span>
+            </button>
+            <button class="nav-tab" data-tab="tab-pomodoro">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span>مؤقت التركيز</span>
+            </button>
+            <button class="nav-tab" data-tab="tab-stats">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                <span>الإحصائيات</span>
+            </button>
+        </nav>
+
+        <!-- ====================================================================
+             نافذة Bottom Sheet لإضافة نشاط زمني جديد
+             ==================================================================== -->
+        <div id="bottom-sheet-overlay" class="sheet-overlay" aria-hidden="true">
+            <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+                <div class="sheet-handle"></div>
+                <div class="sheet-header">
+                    <h3 id="sheet-title">إضافة نشاط للجدول</h3>
+                    <button id="close-sheet-btn" class="close-sheet-btn" aria-label="إغلاق">✕</button>
+                </div>
+
+                <form id="block-form" class="sheet-form">
+                    <div class="input-group">
+                        <label for="block-title">عنوان النشاط</label>
+                        <input type="text" id="block-title" placeholder="مثال: مذاكرة مادة الخوارزميات" required>
+                    </div>
+
+                    <div class="time-row">
+                        <div class="input-group">
+                            <label for="block-start">وقت البداية</label>
+                            <input type="time" id="block-start" value="09:00" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="block-end">وقت النهاية</label>
+                            <input type="time" id="block-end" value="11:00" required>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>التصنيف</label>
+                        <div class="category-selector" id="category-selector">
+                            <button type="button" class="cat-chip selected" data-cat="study">📚 دراسة</button>
+                            <button type="button" class="cat-chip" data-cat="work">💼 عمل</button>
+                            <button type="button" class="cat-chip" data-cat="sport">🏃 رياضة</button>
+                            <button type="button" class="cat-chip" data-cat="rest">☕ راحة</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit-block">حفظ في الجدول الزمني</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ربط ملف البرمجة والمنطق -->
+    <script src="app.js"></script>
+</body>
+</html>
